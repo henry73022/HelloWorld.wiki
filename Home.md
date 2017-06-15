@@ -81,6 +81,29 @@ CCJCICQryJob(聯徵紀錄查詢請求) 邏輯筆記
 
 --------------------------------------------------------
 
+CCJCICRcvJob(聯徵紀錄查詢結果)邏輯筆記
+
+1.從WF_FlowCase表分別取得取得關卡CBCJ000(左岸卡)、CCVJ000(信用卡一般卡)、CDAJ000(永調一般卡)的案件
+
+2.根據WF_FlowCase表查出的資料逐筆取出PaperID(申編)，利用PaperID值查詢CC_JCIC_SEQ表放入List
+
+3.逐筆取出List內的CC_JCIC_SEQ(JCIC查詢批次明細檔，接收查詢)
+(A)根據CreateDate判斷距離送出查詢未超過18分鐘，則跳過此案件
+(B)判斷JCIC_Status的值是否為【Sent】
+(C)如果JCIC_Status的值為【Sent】，根據JCIC_Seq_No的值從SMARTCRD25資料庫取出JCIC的狀態，更新CC_JCIC_SEQ表
+
+4.逐筆取出List內的CC_JCIC_SEQ(JCIC查詢批次明細檔，更改狀態)
+(A)根據PaperID查詢CC_JCIC_SEQ表取得資料筆數 =>cntAll
+(B)查詢CC_JCIC_SEQ表JCIC_Status值為【D0000】成功的筆數 =>cntRved
+(C)判斷是否都接收(cntAll <> 0 AndAlso cntAll = cntRved)，更新CC_ApplyCaseExamine、發送通知
+(D)CBCJ000的案件需跳關卡
+
+5.更新SC_BatchResult
+
+
+
+
+
 
 
 
